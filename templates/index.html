@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Insight: Stock Market Analysis</title>
+    <style>
+        :root {
+            --bg-dark: #0a0e17;
+            --bg-card: #151b2b;
+            --primary: #00ff88;
+            --primary-dim: #00ff8820;
+            --accent: #2d7ff9;
+            --text-main: #ffffff;
+            --text-muted: #a0aec0;
+            --font-main: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.3s; }
+        ul { list-style: none; }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: var(--bg-dark);
+            box-shadow: 0 0 15px var(--primary-dim);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 25px var(--primary-dim);
+            background-color: #33ff99;
+        }
+
+        .btn-outline {
+            border: 2px solid var(--text-muted);
+            color: var(--text-main);
+            margin-left: 10px;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .ticker-wrap {
+            width: 100%;
+            background-color: #000;
+            height: 40px;
+            overflow: hidden;
+            border-bottom: 1px solid #333;
+            display: flex;
+            align-items: center;
+        }
+
+        .ticker {
+            display: inline-block;
+            white-space: nowrap;
+            padding-right: 100%;
+            animation: ticker 30s linear infinite;
+        }
+
+        .ticker-item {
+            display: inline-block;
+            padding: 0 2rem;
+            font-size: 0.9rem;
+            font-family: monospace;
+        }
+
+        .up { color: var(--primary); }
+        .down { color: #ff4d4d; }
+
+        @keyframes ticker {
+            0% { transform: translate3d(0, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        nav {
+            padding: 20px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+
+        .logo span { color: var(--primary); }
+
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a:hover { color: var(--primary); }
+
+        .hero {
+            padding: 80px 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 50px;
+            align-items: center;
+            min-height: 80vh;
+        }
+
+        .hero-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            background: linear-gradient(to right, #fff, #a0aec0);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-content p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            max-width: 500px;
+        }
+
+        .chart-container {
+            background: var(--bg-card);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid #333;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            position: relative;
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-family: monospace;
+        }
+
+        canvas {
+            width: 100%;
+            height: 300px;
+            display: block;
+        }
+
+        .features {
+            padding: 100px 0;
+            background: var(--bg-dark);
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-title h2 { font-size: 2.5rem; margin-bottom: 10px; }
+        .section-title p { color: var(--text-muted); }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            transition: 0.3s;
+        }
+
+        .feature-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-5px);
+        }
+
+        .icon {
+            font-size: 2rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .cta-section {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, var(--bg-card) 100%);
+        }
+
+        footer {
+            border-top: 1px solid #333;
+            padding: 40px 0;
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding-top: 40px;
+            }
+            .hero-content p { margin: 0 auto 30px auto; }
+            .nav-links { display: none; }
+            .hero-content h1 { font-size: 2.5rem; }
+        }
+
+
+        /* AI Section Styles */
+        .ai-section {
+            padding: 60px 0;
+            background: linear-gradient(180deg, var(--bg-dark) 0%, #0b1020 100%);
+        }
+
+        .ai-container {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .ai-title {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        .ai-subtitle {
+            color: var(--text-muted);
+            margin-bottom: 30px;
+        }
+
+        .ai-card {
+            background: var(--bg-card);
+            border: 1px solid #2a2f44;
+            border-radius: 18px;
+            padding: 25px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+        }
+
+        .ai-input-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        .ai-input-row input {
+            width: 70%;
+            padding: 14px 18px;
+            border-radius: 999px;
+            border: 1px solid #2a2f44;
+            background: #0c1323;
+            color: #fff;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .ai-input-row input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 10px var(--primary-dim);
+        }
+
+        .ai-btn {
+            padding: 14px 26px;
+            border-radius: 999px;
+        }
+
+        .ai-answer {
+            background: #0b1020;
+            border: 1px solid #1f2334;
+            border-radius: 14px;
+            padding: 18px;
+            text-align: left;
+            color: var(--text-muted);
+            min-height: 90px;
+        }
+
+        .ai-answer-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 8px;
+        }
+
+        .ai-answer-text {
+            white-space: pre-wrap;
+        }
+
+        /* loader style */
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            border: 3px solid var(--primary);
+            border-top-color: transparent;
+            animation: spin 0.8s linear infinite;
+            margin-left: 8px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .ai-input-row {
+                flex-direction: column;
+            }
+            .ai-input-row input {
+                width: 100%;
+            }
+            .ai-btn {
+                width: 100%;
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <span class="ticker-item">AAPL <span class="up">▲ 1.2%</span></span>
+            <span class="ticker-item">TSLA <span class="down">▼ 0.5%</span></span>
+            <span class="ticker-item">NVDA <span class="up">▲ 3.4%</span></span>
+            <span class="ticker-item">BTC <span class="up">▲ 1.1%</span></span>
+            <span class="ticker-item">ETH <span class="down">▼ 0.2%</span></span>
+            <span class="ticker-item">AMZN <span class="up">▲ 0.8%</span></span>
+            <span class="ticker-item">GOOGL <span class="down">▼ 0.1%</span></span>
+            <span class="ticker-item">AAPL <span class="up">▲ 1.2%</span></span>
+            <span class="ticker-item">TSLA <span class="down">▼ 0.5%</span></span>
+            <span class="ticker-item">NVDA <span class="up">▲ 3.4%</span></span>
+        </div>
+    </div>
+
+    <div class="container">
+        <nav>
+            <div class="logo">Market<span>Mind</span>.</div>
+            <ul class="nav-links">
+                <li><a href="#">Features</a></li>
+                <li><a href="#">Market Data</a></li>
+                <li><a href="#">Pricing</a></li>
+            </ul>
+            <a href="#" class="btn btn-primary">Start Analyzing</a>
+        </nav>
+    </div>
+
+    <header class="container hero">
+        <div class="hero-content">
+            <h1>Outsmart the Market with Real-Time AI.</h1>
+            <p>Institutional-grade charts, predictive analytics, and automated alerts. Everything you need to trade with confidence.</p>
+            <a href="#" class="btn btn-primary">Get Started Free</a>
+            <a href="#" class="btn btn-outline">View Demo</a>
+        </div>
+
+        <div class="chart-wrapper">
+            <div class="chart-container">
+                <div class="chart-header">
+                    <span>MKT-MIND INDEX</span>
+                    <span style="color: var(--primary)">+24.5% (YTD)</span>
+                </div>
+                <canvas id="heroChart"></canvas>
+            </div>
+        </div>
+    </header>
+
+    <!-- AI questions section -->
+    <section class="ai-section">
+        <div class="container ai-container">
+            <h2 class="ai-title">Ask MarketMind</h2>
+            <p class="ai-subtitle">Type any stock question and get AI-powered insights instantly.</p>
+
+            <div class="ai-card">
+                <div class="ai-input-row">
+                    <input 
+                        type="text" 
+                        id="question"
+                        placeholder="Ask about any stock (e.g. AAPL outlook)"
+                    >
+                    <button class="btn btn-primary ai-btn" onclick="askAI()">
+                        Ask AI
+                    </button>
+                </div>
+
+                <div id="answer" class="ai-answer">
+                    <div class="ai-answer-title">Answer will appear here...</div>
+                    <div class="ai-answer-text"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Why Traders Choose MarketMind</h2>
+                <p>Powerful tools designed for the modern investor.</p>
+            </div>
+
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <div class="icon">⚡</div>
+                    <h3>Real-Time Data</h3>
+                    <p>Milliseconds matter. Get data streaming directly from major exchanges with zero latency.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">🤖</div>
+                    <h3>AI Predictions</h3>
+                    <p>Our machine learning models analyze sentiment and historical trends to predict movement.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="icon">📊</div>
+                    <h3>Advanced Charting</h3>
+                    <p>Over 100+ technical indicators and drawing tools built directly into your dashboard.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <div class="container">
+            <h2>Ready to level up your portfolio?</h2>
+            <p style="margin: 20px 0; color: var(--text-muted);">Join 50,000+ traders making smarter decisions today.</p>
+            <a href="#" class="btn btn-primary">Create Free Account</a>
+        </div>
+    </section>
+
+    
+
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 MarketMind Analytics Inc. All rights reserved.</p>
+        </div>
+    </footer>
+
+    
+    <!-- Chart animation script -->
+    <script>
+        const canvas = document.getElementById('heroChart');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+
+        let dataPoints = [];
+        const maxPoints = 100;
+        let y = canvas.height / 2;
+
+        for(let i = 0; i < maxPoints; i++) {
+            dataPoints.push(y);
+        }
+
+        function drawChart() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const change = (Math.random() - 0.48) * 10;
+            y += change;
+
+            if(y < 50) y = 50;
+            if(y > canvas.height - 50) y = canvas.height - 50;
+
+            dataPoints.push(y);
+            if(dataPoints.length > maxPoints) dataPoints.shift();
+
+            ctx.strokeStyle = '#1f2937';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for(let i=0; i<canvas.height; i+=50){
+                ctx.moveTo(0, i);
+                ctx.lineTo(canvas.width, i);
+            }
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#00ff88';
+
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, 'rgba(0, 255, 136, 0.2)');
+            gradient.addColorStop(1, 'rgba(0, 255, 136, 0)');
+
+            const step = canvas.width / (maxPoints - 1);
+
+            ctx.moveTo(0, dataPoints[0]);
+            for(let i = 1; i < dataPoints.length; i++) {
+                const x = i * step;
+                const prevX = (i - 1) * step;
+                const prevY = dataPoints[i - 1];
+                const currY = dataPoints[i];
+                const cp1x = prevX + (x - prevX) / 2;
+                const cp1y = prevY;
+                const cp2x = prevX + (x - prevX) / 2;
+                const cp2y = currY;
+
+                ctx.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, currY);
+            }
+            ctx.stroke();
+
+            ctx.lineTo(canvas.width, canvas.height);
+            ctx.lineTo(0, canvas.height);
+            ctx.closePath();
+            ctx.fillStyle = gradient;
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(canvas.width, dataPoints[dataPoints.length -1], 5, 0, Math.PI * 2);
+            ctx.fillStyle = '#fff';
+            ctx.fill();
+            ctx.shadowColor = '#00ff88';
+            ctx.shadowBlur = 15;
+
+            requestAnimationFrame(drawChart);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+        });
+
+        drawChart();
+
+    </script>
+</body>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Ajax Implementation for API call -->
+     <script>
+        function askAI() {
+        let question = $("#question").val();
+
+        if (question.trim() === "") {
+            $("#answer .ai-answer-title").html("Please enter a stock question.");
+            $("#answer .ai-answer-text").html("");
+            return;
+        }
+
+        $("#answer .ai-answer-title").html("Analyzing market data... ⏳");
+        $("#answer .ai-answer-text").html("<span class='loading'></span>");
+
+        $.ajax({
+            url: "/ask",
+            type: "POST",
+            contentType: "application/json",
+            data: JSON.stringify({ question: question }),
+            success: function(response) {
+                $("#answer .ai-answer-title").html("AI Answer:");
+                $("#answer .ai-answer-text").html(response.answer);
+            },
+            error: function() {
+                $("#answer .ai-answer-title").html("Error connecting to AI service.");
+                $("#answer .ai-answer-text").html("Try again later.");
+            }
+        });
+    }
+
+    </script>
+
+</html>
